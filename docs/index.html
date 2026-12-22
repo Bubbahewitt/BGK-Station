@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070908">
+  <meta name="description" content="Install BGK Station 0.0.24 on the M-VAVE FM-1 with Chrome and USB MIDI.">
+  <title>BGK Station · FM-1 firmware installer</title>
+  <link rel="icon" href="images/bgk-boot.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="installer.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./" aria-label="FM-1 firmware home">
+    <svg width="41" height="28" viewBox="0 0 41 28" aria-hidden="true"><path fill="currentColor" d="M0 0h41v28H0z"/><path fill="#070908" d="M2 2h4v15h3v9H2zm10 0h3v15h3v9h-7v-9h1zm9 0h6v24h-7v-9h1zm8 0h3v15h3v9h-6zm9 0h1v24h-2v-9h1z"/></svg>
+    FM-1 <span>Firmware</span>
+  </a>
+  <nav aria-label="Project">
+    <a href="#banks">Banks</a>
+    <a href="#help">Help</a>
+    <a href="https://github.com/Bubbahewitt/BGK-Station">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="preview" aria-label="Firmware preview">
+    <h1>BGK <em>STATION</em></h1>
+    <p class="tagline">Three oscillators. Five banks. A tribute to <a href="https://bobgenghiskhan.bandcamp.com/">Bob Genghis Khan</a>.</p>
+    <div class="console">
+      <div class="display">
+        <div class="grill"></div>
+        <div class="bezel"><div id="screen" role="img" aria-label="BGK Station boot screen"></div></div>
+        <div class="grill"></div>
+      </div>
+      <div class="pads" role="group" aria-label="Preview FM-1 screens">
+        <button aria-pressed="true" data-image="bgk-boot" data-name="BGK Station">Boot</button>
+        <button aria-pressed="false" data-image="bgk427" data-name="BGK 427">Play</button>
+        <button aria-pressed="false" data-image="mod-full" data-name="Mod wheel">Mod</button>
+        <button aria-pressed="false" data-image="pitch-up" data-name="Pitch bend">Pitch</button>
+        <button aria-pressed="false" data-image="ks402arp" data-name="Arpeggiator">Arp</button>
+        <button aria-pressed="false" data-image="delay" data-name="Delay">FX</button>
+        <button aria-pressed="false" data-image="save399" data-name="User presets">Save</button>
+      </div>
+    </div>
+    <p id="caption" class="mono" aria-live="polite">Press a button to preview a screen</p>
+  </section>
+  <section class="install" aria-labelledby="install-title">
+    <div class="edition mono">M-VAVE FM-1 <span>v0.0.24</span></div>
+    <h2 id="install-title">Install firmware</h2>
+    <ol>
+      <li>Open this page in <strong>desktop Chrome</strong>. Close any apps using the FM-1.</li>
+      <li>Power on one FM-1 and connect it with a <strong>USB data cable</strong>.</li>
+      <li>Choose the <strong>0.0.24 BANKS HARDWARE</strong> file, then connect and allow MIDI access.</li>
+    </ol>
+    <label class="file">Hardware file · .fwsc<input type="file" id="file" accept=".fwsc"></label>
+    <div id="panel" data-state="idle">
+      <div class="state mono"><i></i><span id="status" role="status">Waiting for file</span></div>
+      <progress id="meter" max="100" value="0" aria-label="Installation progress" hidden></progress>
+      <p id="detail">Back up your sounds and patterns first. You’ll confirm before the firmware is written.</p>
+      <button class="action" id="connect" disabled>Connect FM-1</button>
+      <button class="action" id="install" hidden>Install 0.0.24</button>
+      <button id="cancel" hidden>Cancel</button>
+      <noscript>Enable JavaScript in Chrome to connect.</noscript>
+    </div>
+    <p class="note">Keep the power on, USB connected and this tab open during installation.</p>
+  </section>
+</main>
+<aside id="help" aria-label="Installer help">
+  <details>
+    <summary>Connection &amp; recovery</summary>
+    <p>Use a direct USB connection. Close other installers, DAWs and MIDI tabs. If you denied access, allow MIDI in Chrome’s site settings and reload. The FM-1 may appear as Clipper or Felucca Update.</p>
+    <p>If the transfer stops, keep power connected and wait for the installer to report an error. Reconnect from this page. A compatible loader lets you resume the write. If another updater is active, finish with that updater first.</p>
+    <p>After reboot, confirm BGK Station 0.0.24 on the synth. Several builds share the FM-1_900 ID.</p>
+  </details>
+  <details id="banks">
+    <summary>Banks &amp; saving</summary>
+    <p>Turn ALGORITHM to jump between K-Station banks 1 and 2, USER, BGK and Clipper. The BGK favorite lives at 427. Tap SAVE twice for the original library.</p>
+    <p>Stop playback and tap SAVE. Select 331–399 with knob 1 and turn knob 4 clockwise twice to save. Slots 363–399 share space with USR4. Back up before downgrading.</p>
+  </details>
+</aside>
+<footer>
+  <span>Independent firmware · <a href="https://github.com/Bubbahewitt/refaceoff-fm1">ReFACE OFF</a> · <a href="https://github.com/isod89/clipper-fm1">Clipper</a> · <a href="https://github.com/hugelton/Felucca">Felucca</a></span>
+  <span>BGK Station · GPL v3</span>
+</footer>
+</body>
+</html>
