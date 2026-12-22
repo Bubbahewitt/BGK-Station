@@ -12,11 +12,18 @@ let access, updater, device, image, writing = false;
 const pads = document.querySelectorAll(".pads button");
 const version = byId("version");
 const file = byId("file");
+let lastBoot = -Infinity;
 pads.forEach(pad => pad.addEventListener("click", () => {
+  const boot = pad.dataset.image === "bgk-boot";
+  const now = performance.now();
+  const station = boot && now - lastBoot < 450;
+  lastBoot = boot && !station ? now : -Infinity;
+  const screen = byId("screen");
   pads.forEach(other => other.setAttribute("aria-pressed", String(other === pad)));
-  byId("screen").style.backgroundImage = 'url("images/' + pad.dataset.image + '.png")';
-  byId("screen").setAttribute("aria-label", pad.dataset.name);
-  byId("caption").textContent = pad.dataset.name + " · FM-1 preview";
+  screen.classList.toggle("station", station);
+  screen.style.backgroundImage = 'url("images/' + (station ? "station" : pad.dataset.image) + '.png")';
+  screen.setAttribute("aria-label", station ? "STATION!!!" : pad.dataset.name);
+  byId("caption").textContent = station ? "STATION!!!" : pad.dataset.name + " · FM-1 preview";
 }));
 
 function display(state, status, detail) {
