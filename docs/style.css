@@ -98,3 +98,6 @@ input::file-selector-button {cursor:pointer;background:#172015;color:#87ff49;bor
 [data-state=error] i {background:#ff7355}
 #banks:target summary {color:var(--red)}
 .install {min-width:0}
+
+select {display:block;width:100%;margin-top:8px;background:#121911;color:var(--red);border:1px solid #548540;border-radius:6px;padding:12px;font:600 15px var(--mono)}
+#rollback {font-size:14px;color:#ffcc80;margin-bottom:15px}

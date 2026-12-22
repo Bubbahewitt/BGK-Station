@@ -46,14 +46,21 @@
     <p id="caption" class="mono" aria-live="polite">Press a button to preview a screen</p>
   </section>
   <section class="install" aria-labelledby="install-title">
-    <div class="edition mono">M-VAVE FM-1 <span>v0.0.24</span></div>
+    <div class="edition mono">M-VAVE FM-1 <span id="edition">v0.0.24</span></div>
     <h2 id="install-title">Install firmware</h2>
     <ol>
       <li>Open this page in <strong>desktop Chrome</strong>. Close any apps using the FM-1.</li>
       <li>Power on one FM-1 and connect it with a <strong>USB data cable</strong>.</li>
-      <li>Choose the <strong>0.0.24 BANKS HARDWARE</strong> file, then connect and allow MIDI access.</li>
+      <li>Choose a version, click <strong>Connect FM-1</strong> and allow MIDI access.</li>
     </ol>
-    <label class="file">Hardware file · .fwsc<input type="file" id="file" accept=".fwsc"></label>
+    <label class="file">Firmware version
+      <select id="version" autocomplete="off">
+        <option value="0.0.24">0.0.24 · Five banks (current)</option>
+        <option value="0.0.23">0.0.23 · Preset revert (previous)</option>
+      </select>
+    </label>
+    <p id="rollback" hidden>Back up slots 363–399 first. Version 0.0.23 can’t load them, and writing USR4 can overwrite them.</p>
+    <label class="file" id="manual" hidden>Choose the matching hardware .fwsc<input type="file" id="file" accept=".fwsc"></label>
     <div id="panel" data-state="idle">
       <div class="state mono"><i></i><span id="status" role="status">Waiting for file</span></div>
       <progress id="meter" max="100" value="0" aria-label="Installation progress" hidden></progress>
@@ -71,10 +78,10 @@
     <summary>Connection &amp; recovery</summary>
     <p>Use a direct USB connection. Close other installers, DAWs and MIDI tabs. If you denied access, allow MIDI in Chrome’s site settings and reload. The FM-1 may appear as Clipper or Felucca Update.</p>
     <p>If the transfer stops, keep power connected and wait for the installer to report an error. Reconnect from this page. A compatible loader lets you resume the write. If another updater is active, finish with that updater first.</p>
-    <p>After reboot, confirm BGK Station 0.0.24 on the synth. Several builds share the FM-1_900 ID.</p>
+    <p>After reboot, confirm the selected version on the synth. Several builds share the FM-1_900 ID.</p>
   </details>
   <details id="banks">
-    <summary>Banks &amp; saving</summary>
+    <summary>0.0.24 banks &amp; saving</summary>
     <p>Turn ALGORITHM to jump between K-Station banks 1 and 2, USER, BGK and Clipper. The BGK favorite lives at 427. Tap SAVE twice for the original library.</p>
     <p>Stop playback and tap SAVE. Select 331–399 with knob 1 and turn knob 4 clockwise twice to save. Slots 363–399 share space with USR4. Back up before downgrading.</p>
   </details>

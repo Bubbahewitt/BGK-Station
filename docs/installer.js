@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { PACKAGE, PRODUCT, checkedImage } from "./fm1pkg.js";
+import { releases, PRODUCT, checkedImage } from "./fm1pkg.js";
 import { Updater } from "./fm1ota.js";
 
 const byId = id => document.getElementById(id);
@@ -10,6 +10,7 @@ const keepOpen = "Keep the FM-1 powered and connected. Leave this tab open until
 let access, updater, device, image, writing = false;
 
 const pads = document.querySelectorAll(".pads button");
+const version = byId("version");
 const file = byId("file");
 pads.forEach(pad => pad.addEventListener("click", () => {
   pads.forEach(other => other.setAttribute("aria-pressed", String(other === pad)));
@@ -24,7 +25,7 @@ function display(state, status, detail) {
   byId("detail").textContent = detail;
   progress.hidden = !writing;
   connect.hidden = !["idle", "error"].includes(state);
-  file.disabled = !["idle", "error", "done"].includes(state);
+  version.disabled = file.disabled = !["idle", "error", "done"].includes(state);
   connect.disabled = connect.hidden || !image;
   connect.textContent = state === "error" ? "Connect again" : "Connect FM-1";
   install.hidden = cancel.hidden = state !== "ready";
@@ -54,20 +55,32 @@ function checkPorts() {
   }
 }
 
-file.addEventListener("change", async () => {
+async function verify(selected) {
   image = null;
-  const selected = file.files[0];
-  if (!selected) return display("idle", "Waiting for file", warning);
-  display("busy", "Checking file", "Verifying the hardware package on this computer.");
+  const release = releases[version.value];
+  byId("edition").textContent = "v" + version.value;
+  byId("rollback").hidden = version.value !== "0.0.23";
+  display("busy", "Checking firmware", "Verifying " + release.file);
   try {
-    if (selected.size !== 610105) throw new Error("Choose " + PACKAGE);
-    image = await checkedImage(new Uint8Array(await selected.arrayBuffer()));
-    display("idle", "File verified", warning);
-  } catch (error) {
+    let source = selected;
+    if (!source) {
+      source = await fetch("./firmware/" + release.file, {
+        mode: "same-origin", redirect: "error", signal: AbortSignal.timeout(30000)
+      });
+      if (!source.ok) throw new Error("Firmware unavailable");
+    }
+    image = await checkedImage(new Uint8Array(await source.arrayBuffer()), version.value);
+    byId("manual").hidden = true;
+    display("idle", version.value + " verified", warning);
+  } catch {
+    byId("manual").hidden = false;
     file.value = "";
-    display("error", "File rejected", error.message);
+    display("error", "Firmware unavailable", "Retry by reloading or select " + release.file);
   }
-});
+}
+
+version.addEventListener("change", () => verify());
+file.addEventListener("change", () => verify(file.files[0]));
 
 connect.addEventListener("click", async () => {
   if (connect.disabled) return;
@@ -80,7 +93,7 @@ connect.addEventListener("click", async () => {
     device = found;
     access.onstatechange = checkPorts;
     const action = device.resume ? "Resume" : "Install";
-    install.textContent = action + " 0.0.24";
+    install.textContent = action + " " + version.value;
     display("ready", device.id + " · File verified",
       (device.resume ? "Compatible update mode detected. " :
        device.id === PRODUCT ? "This FM-1 already reports the target ID. " : "") +
@@ -125,7 +138,7 @@ install.addEventListener("click", async () => {
   try {
     const id = await updater.install(device, image, step);
     reset();
-    display("done", "Restarted · " + id, "Check the synth screen for BGK Station 0.0.24. Several builds share this device ID.");
+    display("done", "Restarted · " + id, "Check the synth screen for BGK Station " + version.value + ". Several builds share this device ID.");
   } catch (error) { failed(error); }
 });
 
@@ -137,7 +150,8 @@ window.addEventListener("beforeunload", event => {
 });
 
 if (!isSecureContext || !navigator.requestMIDIAccess || !crypto.subtle || location.protocol === "file:") {
+  version.disabled = true;
   display("unsupported", "Web MIDI unavailable", "Open the published installer in desktop Chrome over HTTPS. You can still preview the screens.");
 } else {
-  display("idle", "Waiting for file", warning);
+  verify();
 }

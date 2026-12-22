@@ -33,11 +33,15 @@ export async function sha256hex(bytes) {
 // (Re)FACE OFF changes, 2026-12-22. Accept only the verified BGK Station hardware file.
 export const PRODUCT = "FM-1_900";
 export const PACKAGE = "BGK-Station-0.0.24-BANKS-HARDWARE.fwsc";
-const SHA256 = "21997e05e1d31987866fb165db8154cf94b9ace2c1edd02f4d00e499223f21f3";
+export const releases = {
+  "0.0.24": { file: PACKAGE, hash: "21997e05e1d31987866fb165db8154cf94b9ace2c1edd02f4d00e499223f21f3" },
+  "0.0.23": { file: "BGK-Station-0.0.23-REVERT-HARDWARE.fwsc",
+              hash: "5c815c0340cda8fb1ecee3de77910886e6704090a689f9e47d74582fb7c0c58c" }
+};
 
-export async function checkedImage(bytes) {
-  if (bytes.length !== 610105 || productOf(bytes) !== PRODUCT || await sha256hex(bytes) !== SHA256) {
-    throw new Error("Choose the original BGK Station 0.0.24 BANKS HARDWARE .fwsc file.");
+export async function checkedImage(bytes, version = "0.0.24") {
+  if (bytes.length !== 610105 || productOf(bytes) !== PRODUCT || await sha256hex(bytes) !== releases[version].hash) {
+    throw new Error("File verification failed. Choose " + releases[version].file);
   }
   const image = logicalImage(bytes);
   const mark = new TextEncoder().encode("FELUCCA-LOADER-1");
